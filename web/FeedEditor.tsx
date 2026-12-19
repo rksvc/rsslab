@@ -385,7 +385,7 @@ export default function FeedEditor({
       <DialogFooter
         actions={
           <Button
-            text="OK"
+            text="Save"
             loading={loading}
             intent={Intent.PRIMARY}
             onClick={onConfirm}

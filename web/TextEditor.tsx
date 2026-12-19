@@ -62,7 +62,7 @@ export default function TextEditor({
           <Button
             loading={loading}
             intent={Intent.PRIMARY}
-            text="OK"
+            text="Save"
             onClick={confirm}
             style={{ borderTopLeftRadius: 0, borderTopRightRadius: 0 }}
             fill
