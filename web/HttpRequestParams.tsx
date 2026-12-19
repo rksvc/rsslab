@@ -77,8 +77,13 @@ export default function HttpRequestParams({
             </ControlGroup>
           ))}
           <ControlGroup fill>
-            <InputGroup value={newParamKey} onValueChange={setNewParamKey} spellCheck="false" />
-            <InputGroup inputRef={newParamValue} spellCheck="false" />
+            <InputGroup
+              placeholder="Key"
+              value={newParamKey}
+              onValueChange={setNewParamKey}
+              spellCheck="false"
+            />
+            <InputGroup placeholder="Value" inputRef={newParamValue} spellCheck="false" />
             <Button
               icon={<Plus size={iconSize} />}
               variant={ButtonVariant.MINIMAL}
@@ -125,8 +130,13 @@ export default function HttpRequestParams({
           </ControlGroup>
         ))}
         <ControlGroup fill>
-          <InputGroup value={newHeaderKey} onValueChange={setNewHeaderKey} spellCheck="false" />
-          <InputGroup inputRef={newHeaderValue} spellCheck="false" />
+          <InputGroup
+            placeholder="Key"
+            value={newHeaderKey}
+            onValueChange={setNewHeaderKey}
+            spellCheck="false"
+          />
+          <InputGroup placeholder="Value" inputRef={newHeaderValue} spellCheck="false" />
           <Button
             icon={<Plus size={iconSize} />}
             variant={ButtonVariant.MINIMAL}
