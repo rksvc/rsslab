@@ -389,6 +389,8 @@ var allowedAttrs = map[atom.Atom]map[string]struct{}{
 		"src":    {},
 		"srcset": {},
 		"sizes":  {},
+		"width":  {},
+		"height": {},
 	},
 	atom.Audio: {
 		"src": {},
