@@ -12,6 +12,7 @@ import {
   MenuItem,
   NumericInput,
   PopoverNext,
+  PopoverNextPlacement,
   Spinner,
   Tree,
   usePrevious,
@@ -422,7 +423,7 @@ function RefreshRateEditor({
     <PopoverNext
       animation="minimal"
       usePortal={false}
-      placement="right"
+      placement={PopoverNextPlacement.RIGHT}
       middleware={{ offset: { mainAxis: 4 } }}
       content={
         <>

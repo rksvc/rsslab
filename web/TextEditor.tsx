@@ -1,4 +1,12 @@
-import { Button, Classes, Intent, MenuItem, PopoverNext, TextArea } from '@blueprintjs/core'
+import {
+  Button,
+  Classes,
+  Intent,
+  MenuItem,
+  PopoverNext,
+  PopoverNextPlacement,
+  TextArea,
+} from '@blueprintjs/core'
 import { type CSSProperties, type JSX, useRef, useState } from 'react'
 
 export default function TextEditor({
@@ -32,7 +40,7 @@ export default function TextEditor({
     <PopoverNext
       animation="minimal"
       usePortal={false}
-      placement="right"
+      placement={PopoverNextPlacement.RIGHT}
       middleware={{ offset: { mainAxis: 4 } }}
       content={
         <>

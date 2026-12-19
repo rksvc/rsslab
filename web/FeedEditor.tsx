@@ -269,7 +269,7 @@ export default function FeedEditor({
         lua: luaParams,
       }[scheme])
         setValue(url.searchParams.get(key) ?? '')
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps react/exhaustive-effect-dependencies
   }, [scheme, url]) // `key` and `setValue` are immutable
 
   const onConfirm = async () => {

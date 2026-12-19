@@ -152,7 +152,7 @@ export default function ContextProvider({ children }: { children: ReactNode }) {
     })()
     mobileQuery.addEventListener('change', evt => setMobile(evt.matches))
     darkQuery.addEventListener('change', evt => setPreferDark(evt.matches))
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps react/exhaustive-effect-dependencies
   }, []) // run only at startup
   useEffect(() => {
     if (settings.theme === Theme.Dark || (settings.theme === Theme.Auto && preferDark))

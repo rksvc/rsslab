@@ -122,7 +122,7 @@ export default function ItemList() {
   }
   useEffect(() => {
     // https://github.com/react/react/issues/34905
-    // oxlint-disable-next-line react/react-compiler
+    // oxlint-disable-next-line react/set-state-in-effect react/exhaustive-effect-dependencies
     void refresh()
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [filter, selected])

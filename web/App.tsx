@@ -1,4 +1,11 @@
-import { Card, Dialog, DialogBody, Divider } from '@blueprintjs/core'
+import {
+  Card,
+  Classes,
+  Dialog,
+  DialogBody,
+  Divider,
+  useBlueprintThemeTokens,
+} from '@blueprintjs/core'
 import { useEffect, useRef, useState } from 'react'
 
 import { useMyContext } from './Context.tsx'
@@ -8,6 +15,7 @@ import ItemShow from './ItemShow.tsx'
 import { cn } from './utils.ts'
 
 export default function App() {
+  const tokens = useBlueprintThemeTokens()
   const caughtErrors = useRef(new Set<any>())
   const [errors, setErrors] = useState<string[]>([])
   useEffect(() => {
@@ -24,10 +32,12 @@ export default function App() {
   return (
     <Card
       className={cn(
+        Classes.THEME_ROOT,
         selected !== undefined && 'feed-selected',
         selectedItemId != null && 'item-selected',
       )}
       style={{
+        ...tokens,
         fontSize: 15,
         padding: 0,
         height: '100vh',
