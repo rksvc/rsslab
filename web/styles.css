@@ -267,7 +267,7 @@ code {
 }
 .bp6-dialog.error {
 	width: fit-content;
-	white-space: nowrap;
+	white-space: pre;
 }
 
 /* content */
