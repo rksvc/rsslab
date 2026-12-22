@@ -13,6 +13,7 @@ import FeedList from './FeedList.tsx'
 import ItemList from './ItemList.tsx'
 import ItemShow from './ItemShow.tsx'
 import { cn } from './utils.ts'
+import XTimeline from './XTimeline.tsx'
 
 export default function App() {
   const tokens = useBlueprintThemeTokens()
@@ -28,7 +29,7 @@ export default function App() {
     })
   }, [])
 
-  const { selected, selectedItemId } = useMyContext()
+  const { filter, selected, selectedItemId } = useMyContext()
   return (
     <Card
       className={cn(
@@ -48,9 +49,15 @@ export default function App() {
     >
       <FeedList />
       <Divider id="list-divider" compact />
-      <ItemList />
-      <Divider id="item-divider" compact />
-      <ItemShow />
+      {filter === 'X' ? (
+        <XTimeline />
+      ) : (
+        <>
+          <ItemList />
+          <Divider id="item-divider" compact />
+          <ItemShow />
+        </>
+      )}
       {errors.map((error, i) => (
         <Dialog
           title="Error"

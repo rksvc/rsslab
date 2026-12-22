@@ -10,7 +10,10 @@ export default defineConfig({
   html: {
     title: 'RSSLab',
     favicon: './web/assets/icon.svg',
-    meta: { theme: process.env.NODE_ENV === 'production' ? '%THEME%' : '' },
+    meta: {
+      referrer: 'no-referrer',
+      theme: process.env.NODE_ENV === 'production' ? '%THEME%' : '',
+    },
   },
   source: { entry: { index: './web/main.tsx' } },
   output: {

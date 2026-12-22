@@ -22,6 +22,10 @@ export function fromNow(date: Date, suffix = ' ago') {
         : date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
 }
 
+export function numView(n: number): string {
+  return n < 1e3 ? `${n}` : n < 1e6 ? `${(n / 1e3).toFixed(1)}K` : `${(n / 1e6).toFixed(1)}M`
+}
+
 export function parseFeedLink(link: string): [Transformer, URL] | [undefined, string] {
   const url = URL.parse(link)
   if (url?.protocol === 'rsslab:') {

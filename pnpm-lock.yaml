@@ -11,6 +11,9 @@ importers:
       '@blueprintjs/core':
         specifier: ^6.25.1
         version: 6.25.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@icons-pack/react-simple-icons':
+        specifier: ^13.16.0
+        version: 13.16.0(react@19.3.1)
       lucide-react:
         specifier: ^1.94.0
         version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
@@ -108,6 +111,11 @@ packages:
 
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
+
+  '@icons-pack/react-simple-icons@13.16.0':
+    resolution: {integrity: sha512-LOs+OW7CawzA+P6btA2XUQI4vWfAZ17t1b8GoPJjRXCHZN0cVuWJSvMdWjQZzgdgDl/PYJ0NTeGxUwnAmoLpuw==}
+    peerDependencies:
+      react: ^16.13 || ^17 || ^18 || ^19
 
   '@napi-rs/wasm-runtime@1.2.7':
     resolution: {integrity: sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ==}
@@ -901,6 +909,10 @@ snapshots:
       tabbable: 6.5.3
 
   '@floating-ui/utils@0.2.13': {}
+
+  '@icons-pack/react-simple-icons@13.16.0(react@19.3.1)':
+    dependencies:
+      react: 19.3.1
 
   '@napi-rs/wasm-runtime@1.2.7(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)':
     dependencies:

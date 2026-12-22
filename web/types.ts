@@ -3,7 +3,7 @@ export type FeedState = { unread: number; starred: number; last_refreshed?: stri
 export type Status = {
   running: number
   last_refreshed: string | null
-  state: Map<number, FeedState>
+  state: Map<number | string, FeedState>
 }
 
 export type Folder = { id: number; title: string; is_expanded: boolean }
@@ -15,6 +15,25 @@ export type Feed = {
   link?: string
   feed_link: string
   has_icon: boolean | null
+}
+
+export type XUser = { id: string; name: string; avatar_url: string }
+
+export type XPublisher = { avatar_url: string; name: string; screen_name: string }
+
+export type XMedia = { url: string; type: string; publisher?: XPublisher }
+
+export type XStatus = {
+  id: string
+  author?: XUser
+  text: string
+  replies: number
+  reposts: number
+  likes: number
+  views: number
+  created_at: string
+  media?: XMedia[]
+  quote?: XStatus
 }
 
 export type FolderWithFeeds = Folder & { feeds: Feed[] }
@@ -43,14 +62,14 @@ export enum Theme {
 
 export type Settings = { refresh_rate?: number; theme: Theme }
 
-export type Filter = 'Unread' | 'Feeds' | 'Starred'
+export type Filter = 'Unread' | 'Feeds' | 'Starred' | 'X'
 
 // https://stackoverflow.com/a/53229567
 type Without<T, U> = { [P in Exclude<keyof T, keyof U>]?: undefined }
 type Xor<T, U> = T | U extends object ? (Without<T, U> & U) | (Without<U, T> & T) : T | U
 
 export type Selected =
-  | Xor<{ feed_id: number }, { folder_id: number }>
+  | Xor<{ x_id: string }, Xor<{ feed_id: number }, { folder_id: number }>>
   | null // all
   | undefined // none
 

@@ -76,6 +76,28 @@ func New(db *storage.Storage) *Server {
 		go s.SetRefreshRate(*refreshRate, lastRefreshed)
 	}
 
+	go func() {
+		for {
+			users, err := s.db.ListXUsers()
+			if err == nil {
+				var wg sync.WaitGroup
+				for _, user := range users {
+					wg.Go(func() {
+						err := s.updateUserTweets(user.Id)
+						err = s.db.SetXUserError(user.Id, err)
+						if err != nil {
+							log.Print(err)
+						}
+					})
+				}
+				wg.Wait()
+			} else {
+				log.Print(err)
+			}
+			time.Sleep(15 * time.Minute)
+		}
+	}()
+
 	return s
 }
 
@@ -132,6 +154,10 @@ func (s *Server) Start(addr string) error {
 	mux.HandleFunc("GET    /api/opml/export", wrap(s.handleOPMLExport))
 	mux.HandleFunc("GET    /api/transform/{type}", wrap(s.handleTransform))
 	mux.HandleFunc("GET    /api/proxy", wrap(s.proxy))
+	mux.HandleFunc("GET    /api/x_users", wrap(s.handleXUserList))
+	mux.HandleFunc("POST   /api/x_users", wrap(s.handleXUserCreate))
+	mux.HandleFunc("DELETE /api/x_users/{id}", wrap(s.handleXUserDelete))
+	mux.HandleFunc("GET    /api/tweets", wrap(s.handleTweetList))
 	mux.HandleFunc("GET    /", s.handleIndex)
 
 	host, port := addr, ""

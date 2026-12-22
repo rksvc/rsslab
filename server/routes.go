@@ -62,6 +62,10 @@ func (s *Server) handleStatus(c context) error {
 	if err != nil {
 		return err
 	}
+	xState, err := s.db.XState()
+	if err != nil {
+		return err
+	}
 	var lastRefreshed int64
 	if value, err := s.db.GetSettingInt(storage.LAST_REFRESHED); err != nil {
 		return err
@@ -70,6 +74,7 @@ func (s *Server) handleStatus(c context) error {
 	}
 	return c.JSON(dict{
 		"state":          state,
+		"x_state":        xState,
 		"running":        s.pending.Load(),
 		"last_refreshed": lastRefreshed,
 	})
@@ -510,4 +515,43 @@ func (s *Server) proxy(c context) error {
 
 	_, err = io.Copy(c.w, resp.Body)
 	return err
+}
+
+func (s *Server) handleXUserList(c context) error {
+	users, err := s.db.ListXUsers()
+	if err != nil {
+		return err
+	}
+	return c.JSON(users)
+}
+
+func (s *Server) handleXUserCreate(c context) error {
+	var body struct {
+		Id string `json:"id"`
+	}
+	if err := c.ParseBody(&body); err != nil {
+		return err
+	}
+	if err := s.db.CreateXUser(body.Id); err != nil {
+		return err
+	}
+	return s.updateUserTweets(body.Id)
+}
+
+func (s *Server) handleXUserDelete(c context) error {
+	return s.db.DeleteXUser(c.r.PathValue("id"))
+}
+
+func (s *Server) handleTweetList(c context) error {
+	var params struct {
+		Id *string `json:"id"`
+	}
+	if err := c.ParseQuery(&params); err != nil {
+		return err
+	}
+	tweets, err := s.db.ListTweets(params.Id)
+	if err != nil {
+		return err
+	}
+	return c.JSON(tweets)
 }

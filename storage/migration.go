@@ -111,4 +111,31 @@ var migrations = []func(*sql.Tx) error{
 		_, err := tx.Exec(`alter table feeds add column icon blob`)
 		return err
 	},
+	func(tx *sql.Tx) error {
+		_, err := tx.Exec(`
+			create table x_users (
+			 id             text primary key,
+			 name           text,
+			 avatar_url     text,
+			 subscribed     integer,
+			 last_refreshed datetime,
+			 error          text
+			);
+
+			create table tweets (
+			 id             text primary key,
+			 author         references x_users(id),
+			 quote          references tweets(id),
+			 text           text,
+			 replies        integer,
+			 reposts        integer,
+			 likes          integer,
+			 views          integer,
+			 created_at     datetime,
+			 replying_to    references tweets(id),
+			 media          blob
+			);
+		`)
+		return err
+	},
 }

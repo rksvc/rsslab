@@ -68,7 +68,8 @@ export default function FeedEditor({
   const dialogBodyRef = useRef<HTMLDivElement>(null)
   const selectedFolderRef = useRef<HTMLSelectElement>(null)
   const defaultFolderId =
-    selected && (selected.folder_id ?? feedsById?.get(selected.feed_id)?.folder_id)
+    selected?.folder_id ??
+    (selected?.feed_id != null ? feedsById?.get(selected.feed_id)?.folder_id : null)
 
   const [feedUrl, setFeedUrl] = useState(scheme ? '' : url)
   const feedParams: Param[] = [

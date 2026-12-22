@@ -19,6 +19,7 @@ textarea {
 }
 
 .bp6-button {
+	font-family: inherit;
 	box-shadow: none !important;
 }
 
@@ -339,16 +340,25 @@ code {
 	flex: 0 0 300px;
 	overflow: auto;
 }
-#item {
+#item,
+#timeline {
 	flex-grow: 1;
 	overflow: auto;
+}
+#timeline {
+	display: none;
+	flex-direction: column;
+}
+.feed-selected #timeline {
+	display: flex;
 }
 
 @media (min-width: 768px) and (max-width: 991.98px) {
 	#feed-list {
 		width: 35%;
 	}
-	#item-list {
+	#item-list,
+	#timeline {
 		width: 65%;
 	}
 	#item-divider,
@@ -375,7 +385,8 @@ code {
 	}
 	#feed-list,
 	#item-list,
-	#item {
+	#item,
+	#timeline {
 		width: 100%;
 	}
 	#list-divider,
@@ -412,6 +423,9 @@ code {
 			min-height: 0;
 			min-width: auto;
 		}
+	}
+	#tweets {
+		padding-inline: 15%;
 	}
 }
 

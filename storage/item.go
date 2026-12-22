@@ -327,4 +327,64 @@ func (s *Storage) DeleteOldItems() {
 			log.Printf("deleted %d old items (feed: %d)", numDeleted, feedId)
 		}
 	}
+
+	result, err := s.db.Exec(`
+		delete from tweets where
+			author in (select id from x_users where subscribed = true)
+			and created_at < ?
+			and id not in (
+				select quote from tweets where quote is not null union
+				select replying_to from tweets where replying_to is not null
+			)
+	`, time.Now().Add(-14*24*time.Hour).UTC())
+	if err != nil {
+		log.Print(err)
+		return
+	}
+	numDeleted, err := result.RowsAffected()
+	if err != nil {
+		log.Print(err)
+		return
+	}
+	log.Printf("deleted %d old tweets", numDeleted)
+
+	for {
+		result, err := s.db.Exec(`
+			delete from tweets where
+				author not in (select id from x_users where subscribed = true)
+				and id not in (
+					select quote from tweets where quote is not null union
+					select replying_to from tweets where replying_to is not null
+				)
+		`)
+		if err != nil {
+			log.Print(err)
+			return
+		}
+		numDeleted, err := result.RowsAffected()
+		if err != nil {
+			log.Print(err)
+			return
+		}
+		log.Printf("deleted %d unreachable tweets", numDeleted)
+		if numDeleted == 0 {
+			break
+		}
+	}
+
+	result, err = s.db.Exec(`
+		delete from x_users where
+			subscribed = false and
+			id not in (select author from tweets)
+	`)
+	if err != nil {
+		log.Print(err)
+		return
+	}
+	numDeleted, err = result.RowsAffected()
+	if err != nil {
+		log.Print(err)
+		return
+	}
+	log.Printf("deleted %d unreachable X users", numDeleted)
 }

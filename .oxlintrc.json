@@ -7,6 +7,7 @@
     "eslint/no-shadow": "allow",
     "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
     "promise/always-return": ["error", { "ignoreLastCallback": true }],
+    "jsx-a11y/media-has-caption": "allow",
     "react/no-unstable-nested-components": ["error", { "allowAsProps": true }],
     "react/react-in-jsx-scope": "allow",
     "react/unsupported-syntax": "error"

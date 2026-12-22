@@ -338,7 +338,9 @@ export default function ItemList() {
                           isOpen={menuOpen}
                           onConfirm={async () => {
                             await xfetch(`api/folders/${folder.id}`, { method: 'DELETE' })
-                            const deletedFeeds = new Set(folder.feeds.map(feed => feed.id))
+                            const deletedFeeds = new Set<number | string>(
+                              folder.feeds.map(feed => feed.id),
+                            )
                             setFolders(folders => folders?.filter(f => f.id !== folder.id))
                             setFeeds(feeds => feeds?.filter(feed => !deletedFeeds.has(feed.id)))
                             setStatus(

@@ -18,6 +18,7 @@ import {
   usePrevious,
   type TreeNodeInfo,
 } from '@blueprintjs/core'
+import { SiX } from '@icons-pack/react-simple-icons'
 import {
   AlertCircle,
   Circle,
@@ -36,6 +37,7 @@ import {
 import { type CSSProperties, type RefObject, useRef, useState } from 'react'
 
 import { useMyContext } from './Context.tsx'
+import CustomFeedIcon from './CustomFeedIcon.tsx'
 import FeedEditor from './FeedEditor.tsx'
 import FeedIcon from './FeedIcon.tsx'
 import RelativeTime from './RelativeTime.tsx'
@@ -55,6 +57,7 @@ export default function FeedList() {
   const {
     setFolders,
     feeds,
+    xUsers,
     status,
     settings,
     setSettings,
@@ -81,7 +84,9 @@ export default function FeedList() {
     ) : filter === 'Starred' ? (
       state?.starred.toString()
     ) : state?.error ? (
-      <AlertCircle size={iconSize} style={{ display: 'flex' }} />
+      <span title={state.error}>
+        <AlertCircle size={iconSize} style={{ display: 'flex' }} />
+      </span>
     ) : undefined
   const feed = (feed: Feed) =>
     ({
@@ -134,7 +139,7 @@ export default function FeedList() {
   const errorCount = status?.state.values().reduce((acc, state) => acc + (state.error ? 1 : 0), 0)
 
   const computedHiddenFeeds =
-    filter === 'Feeds'
+    filter === 'Feeds' || filter === 'X'
       ? undefined
       : new Set<number>(
           feeds
@@ -212,6 +217,7 @@ export default function FeedList() {
               { value: 'Unread', title: 'Unread', icon: <Circle size={iconSize} /> },
               { value: 'Feeds', title: 'All', icon: <MenuIcon size={iconSize} /> },
               { value: 'Starred', title: 'Starred', icon: <Star size={iconSize} /> },
+              { value: 'X', title: 'X', icon: <SiX size={iconSize - 4} /> },
             ] as const
           ).map(({ value, title, icon }) => (
             <Button
@@ -221,7 +227,12 @@ export default function FeedList() {
               icon={icon}
               title={title}
               active={value === filter}
-              onClick={() => setFilter(value)}
+              onClick={() =>
+                setFilter(prev => {
+                  if (prev === 'X' || value === 'X') setSelected(null)
+                  return value
+                })
+              }
             />
           ))}
         </ButtonGroup>
@@ -234,6 +245,18 @@ export default function FeedList() {
                 text="New Feed"
                 icon={<Plus size={iconSize} />}
                 onClick={() => setNewFeedDialogOpen(true)}
+              />
+              <TextEditor
+                menuText="New X Feed"
+                menuIcon={<Plus size={iconSize} />}
+                placeholder="Username"
+                onConfirm={async id => {
+                  if (!id) throw new Error('Username is required')
+                  await xfetch('api/x_users', { method: 'POST', body: JSON.stringify({ id }) })
+                  await refreshFeeds()
+                  setFilter('X')
+                  setSelected({ x_id: id })
+                }}
               />
               <TextEditor
                 menuText="New Folder"
@@ -325,38 +348,56 @@ export default function FeedList() {
         contents={[
           {
             id: '',
-            label: `All ${filter}`,
+            label: `All ${filter === 'X' ? 'X Users' : filter}`,
             isSelected: selected === null,
             secondaryLabel:
               filter === 'Unread' ? totalUnread : filter === 'Starred' ? totalStarred : undefined,
             nodeData: null,
           },
-          ...(feedsOutsideFolders ?? [])
-            .filter(({ id }) => !hiddenFeeds?.has(id))
-            .map(f => feed(f)),
-          ...(foldersWithFeeds ?? [])
-            .filter(({ id }) => !hiddenFolders?.has(id))
-            .map(
-              folder =>
-                ({
-                  id: `folder:${folder.id}`,
-                  label: (
-                    <span
-                      style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}
-                      title={folder.title}
-                    >
-                      {folder.title || 'untitled'}
-                    </span>
+          ...(filter === 'X'
+            ? (xUsers ?? []).map(user => ({
+                id: `x:${user.id}`,
+                isSelected: selected?.x_id === user.id,
+                secondaryLabel: secondaryLabel(status?.state.get(user.id)),
+                nodeData: { x_id: user.id },
+                icon: <CustomFeedIcon src={user.avatar_url} />,
+                label: (
+                  <span
+                    style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}
+                    title={`${user.name} (@${user.id})`}
+                  >
+                    {user.name} (@{user.id})
+                  </span>
+                ),
+              }))
+            : [
+                ...(feedsOutsideFolders ?? [])
+                  .filter(({ id }) => !hiddenFeeds?.has(id))
+                  .map(f => feed(f)),
+                ...(foldersWithFeeds ?? [])
+                  .filter(({ id }) => !hiddenFolders?.has(id))
+                  .map(
+                    folder =>
+                      ({
+                        id: `folder:${folder.id}`,
+                        label: (
+                          <span
+                            style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}
+                            title={folder.title}
+                          >
+                            {folder.title || 'untitled'}
+                          </span>
+                        ),
+                        isExpanded: folder.is_expanded,
+                        isSelected: selected?.folder_id === folder.id,
+                        childNodes: folder.feeds
+                          .filter(({ id }) => !hiddenFeeds?.has(id))
+                          .map(f => feed(f)),
+                        secondaryLabel: secondaryLabel(folderStats.get(folder.id)),
+                        nodeData: { folder_id: folder.id },
+                      }) satisfies TreeNodeInfo,
                   ),
-                  isExpanded: folder.is_expanded,
-                  isSelected: selected?.folder_id === folder.id,
-                  childNodes: folder.feeds
-                    .filter(({ id }) => !hiddenFeeds?.has(id))
-                    .map(f => feed(f)),
-                  secondaryLabel: secondaryLabel(folderStats.get(folder.id)),
-                  nodeData: { folder_id: folder.id },
-                }) satisfies TreeNodeInfo,
-            ),
+              ]),
         ]}
         onNodeExpand={setExpanded(true)}
         onNodeCollapse={setExpanded(false)}
@@ -364,7 +405,7 @@ export default function FeedList() {
           JSON.stringify(selected) !== JSON.stringify(node.nodeData) && setSelected(node.nodeData)
         }
       />
-      {status?.running ? (
+      {filter === 'X' ? undefined : status?.running ? (
         <>
           <Divider compact />
           <div style={statusBarStyle}>

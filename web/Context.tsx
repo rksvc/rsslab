@@ -13,6 +13,7 @@ import {
 
 import {
   Theme,
+  type XUser,
   type Feed,
   type FeedState,
   type Filter,
@@ -31,6 +32,7 @@ const Context = createContext<
   | {
       setFolders: Dispatch<SetStateAction<Folder[] | undefined>>
       feeds?: Feed[]
+      xUsers?: XUser[]
       setFeeds: Dispatch<SetStateAction<Feed[] | undefined>>
       status?: Status
       setStatus: Dispatch<SetStateAction<Status | undefined>>
@@ -78,6 +80,7 @@ const theme = +(document.querySelector<HTMLMetaElement>('meta[name=theme]')?.con
 export default function ContextProvider({ children }: { children: ReactNode }) {
   const [folders, setFolders] = useState<Folder[]>()
   const [feeds, setFeeds] = useState<Feed[]>()
+  const [xUsers, setXUsers] = useState<XUser[]>()
   const [status, setStatus] = useState<Status | undefined>(undefined)
   const [settings, setSettings] = useState<Settings>({ theme })
   const [items, setItems] = useState<Items | undefined>(undefined)
@@ -93,25 +96,34 @@ export default function ContextProvider({ children }: { children: ReactNode }) {
   const contentRef = useRef<HTMLDivElement>(null)
 
   const refreshFeeds = async () => {
-    const [folders, feeds, settings] = await Promise.all([
+    const [folders, feeds, xUsers, settings] = await Promise.all([
       xfetch<Folder[]>('api/folders'),
       xfetch<Feed[]>('api/feeds'),
+      xfetch<XUser[]>('api/x_users'),
       xfetch<Omit<Settings, 'theme'> & { theme?: Theme }>('api/settings'),
     ])
     setFolders(folders)
     setFeeds(feeds.map(f => ({ ...f, has_icon: f.has_icon || null })))
+    setXUsers(xUsers)
     setFeedListRefreshed({})
     setSettings({ ...settings, theme: settings.theme ?? Theme.Auto })
   }
 
   const refreshStats = async (refreshFeedList = true) => {
-    const { running, last_refreshed, state } = await xfetch<
-      Omit<Status, 'state'> & { state: Record<number, FeedState> }
+    const { running, last_refreshed, state, x_state } = await xfetch<
+      Omit<Status, 'state'> & {
+        state: Record<number, FeedState>
+        x_state: Record<string, FeedState>
+      }
     >('api/status')
     setStatus({
       running,
       last_refreshed,
-      state: new Map(Object.entries(state).map(([id, state]) => [+id, state])),
+      state: new Map(
+        Object.entries(state)
+          .map(([id, state]) => [+id, state] as [number | string, FeedState])
+          .concat(Object.entries(x_state)),
+      ),
     })
     if (refreshFeedList) setFeedListRefreshed({})
     setItemsOutdated(true)
@@ -181,6 +193,7 @@ export default function ContextProvider({ children }: { children: ReactNode }) {
         setFolders,
         feeds,
         setFeeds,
+        xUsers,
         status,
         setStatus,
         settings,
