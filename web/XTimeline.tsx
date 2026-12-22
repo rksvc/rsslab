@@ -331,7 +331,7 @@ function Media({ media }: { media: XMedia }) {
       referrerPolicy="no-referrer"
       style={mediaStyle}
     />
-  ) : media.type === 'video' ? (
+  ) : media.type === 'video' || media.type === 'gif' ? (
     <video src={media.url} style={mediaStyle} preload="metadata" controls />
   ) : (
     <Callout text={`Unsupported media type: ${media.type}`} />
