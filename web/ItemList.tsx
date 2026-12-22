@@ -409,6 +409,7 @@ export default function ItemList() {
             style={{
               padding: '.5em .8em',
               overflowWrap: 'break-word',
+              whiteSpace: 'pre-wrap',
               color: 'var(--bp-intent-danger-rest)',
             }}
           >
