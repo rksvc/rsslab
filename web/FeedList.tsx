@@ -136,7 +136,10 @@ export default function FeedList() {
     .values()
     .reduce((acc, state) => acc + state.starred, 0)
     .toString()
-  const errorCount = status?.state.values().reduce((acc, state) => acc + (state.error ? 1 : 0), 0)
+  const errorCount = status?.state
+    .entries()
+    .filter(([key]) => typeof key === 'number')
+    .reduce((acc, [, state]) => acc + (state.error ? 1 : 0), 0)
 
   const computedHiddenFeeds =
     filter === 'Feeds' || filter === 'X'
