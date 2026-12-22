@@ -95,7 +95,10 @@ export default function XTimeline() {
                   style={{
                     display: 'flex',
                     gap: '.5em',
-                    opacity: !tweet.author || subscribed.has(tweet.author.id) ? undefined : '0.7',
+                    color:
+                      !tweet.author || subscribed.has(tweet.author.id)
+                        ? undefined
+                        : 'rgb(from currentColor r g b / 70%)',
                   }}
                 >
                   {tweet.author ? (
