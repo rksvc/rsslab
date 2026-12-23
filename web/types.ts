@@ -21,7 +21,7 @@ export type XUser = { id: string; name: string; avatar_url: string }
 
 export type XPublisher = { avatar_url: string; name: string; screen_name: string }
 
-export type XMedia = { url: string; type: string; publisher?: XPublisher }
+export type XMedia = { url: string; thumbnail_url: string; type: string; publisher?: XPublisher }
 
 export type XStatus = {
   id: string

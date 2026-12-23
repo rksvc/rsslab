@@ -32,9 +32,10 @@ type xStatus struct {
 	CreatedTimestamp int64  `json:"created_timestamp"`
 	Media            struct {
 		All []struct {
-			URL       string `json:"url"`
-			Type      string `json:"type"`
-			Publisher *xUser `json:"publisher,omitempty"`
+			URL          string `json:"url"`
+			ThumbnailUrl string `json:"thumbnail_url"`
+			Type         string `json:"type"`
+			Publisher    *xUser `json:"publisher,omitempty"`
 		} `json:"all"`
 	} `json:"media"`
 	Quote *xStatus `json:"quote"`

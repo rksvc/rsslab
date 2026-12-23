@@ -326,7 +326,14 @@ function Media({ media }: { media: XMedia[] }) {
             style={mediaStyle}
           />
         ) : m.type === 'video' || m.type === 'gif' ? (
-          <video key={m.url} src={m.url} style={mediaStyle} preload="metadata" controls />
+          <video
+            key={m.url}
+            src={m.url}
+            poster={m.thumbnail_url}
+            style={mediaStyle}
+            preload="none"
+            controls
+          />
         ) : (
           <Callout key={m.url} text={`Unsupported media type: ${m.type}`} />
         ),
