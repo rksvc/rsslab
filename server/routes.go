@@ -532,10 +532,10 @@ func (s *Server) handleXUserCreate(c context) error {
 	if err := c.ParseBody(&body); err != nil {
 		return err
 	}
-	if err := s.db.CreateXUser(body.Id); err != nil {
+	if err := s.updateUserTweets(body.Id); err != nil {
 		return err
 	}
-	return s.updateUserTweets(body.Id)
+	return s.db.CreateXUser(body.Id)
 }
 
 func (s *Server) handleXUserDelete(c context) error {

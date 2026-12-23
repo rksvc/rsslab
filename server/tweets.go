@@ -1,7 +1,6 @@
 package server
 
 import (
-	ctx "context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -9,8 +8,8 @@ import (
 	"rsslab/parser"
 	"rsslab/storage"
 	"rsslab/utils"
+	"slices"
 	"sync"
-	"sync/atomic"
 	"time"
 )
 
@@ -66,12 +65,17 @@ func (s *Server) updateUserTweets(id string) error {
 	}
 
 	var wg sync.WaitGroup
-	var firstErrStr atomic.Value
-	ctx, cancel := ctx.WithCancel(ctx.Background())
-	for _, item := range feed.Items {
+	threads := make([][]storage.XStatus, len(feed.Items))
+	errs := make([]error, len(feed.Items))
+	for i, item := range feed.Items {
+		// pinned tweet
+		if i == 0 && len(feed.Items) > 1 && item.Date.Before(*feed.Items[1].Date) {
+			continue
+		}
+
 		f := func() error {
 			url := "https://api.fxtwitter.com/2/thread/" + item.GUID
-			req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+			req, err := http.NewRequest(http.MethodGet, url, nil)
 			if err != nil {
 				return err
 			}
@@ -107,20 +111,18 @@ func (s *Server) updateUserTweets(id string) error {
 					return err
 				}
 			}
-			return s.db.CreateTweets(tweets)
+			threads[i] = tweets
+			return nil
 		}
 		wg.Go(func() {
-			if err := f(); err != nil && firstErrStr.CompareAndSwap(nil, err.Error()) {
-				cancel()
-			}
+			errs[i] = f()
 		})
 	}
 	wg.Wait()
-	cancel()
-	if err := firstErrStr.Load(); err != nil {
-		return errors.New(err.(string))
+	if err = errors.Join(errs...); err != nil {
+		return err
 	}
-	return nil
+	return s.db.CreateTweets(slices.Concat(threads...))
 }
 
 func appendTweet(tweets []storage.XStatus, status xStatus, replyingTo *string) ([]storage.XStatus, error) {
