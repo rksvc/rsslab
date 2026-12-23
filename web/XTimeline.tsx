@@ -265,13 +265,7 @@ function MediaAndQuote({ tweet }: { tweet: XStatus }) {
 
   return (
     <>
-      {mediaWithoutPublisher.length ? (
-        <div style={{ display: 'flex', maxWidth: '100%' }}>
-          {mediaWithoutPublisher.map(media => (
-            <Media key={media.url} media={media} />
-          ))}
-        </div>
-      ) : undefined}
+      {mediaWithoutPublisher.length ? <Media media={mediaWithoutPublisher} /> : undefined}
       {tweet.quote && (
         <div
           style={{
@@ -309,31 +303,34 @@ function MediaAndQuote({ tweet }: { tweet: XStatus }) {
           }}
         >
           <InlineUser id={user.screen_name} name={user.name} avatarUrl={user.avatar_url} />
-          <div style={{ display: 'flex', maxWidth: '100%' }}>
-            {media.map(media => (
-              <Media key={media.url} media={media} />
-            ))}
-          </div>
+          <Media media={media} />
         </div>
       ))}
     </>
   )
 }
 
-const mediaStyle = { flex: 1, width: 0 } satisfies CSSProperties
+const mediaStyle = { minWidth: 0, maxWidth: '100%', maxHeight: '70vh' } satisfies CSSProperties
 
-function Media({ media }: { media: XMedia }) {
-  return media.type === 'photo' ? (
-    <img
-      src={media.url}
-      alt=""
-      rel="noopener noreferrer"
-      referrerPolicy="no-referrer"
-      style={mediaStyle}
-    />
-  ) : media.type === 'video' || media.type === 'gif' ? (
-    <video src={media.url} style={mediaStyle} preload="metadata" controls />
-  ) : (
-    <Callout text={`Unsupported media type: ${media.type}`} />
+function Media({ media }: { media: XMedia[] }) {
+  return (
+    <div style={{ display: 'flex', maxWidth: '100%', gap: 4 }}>
+      {media.map(m =>
+        m.type === 'photo' ? (
+          <img
+            key={m.url}
+            src={m.url}
+            alt=""
+            rel="noopener noreferrer"
+            referrerPolicy="no-referrer"
+            style={mediaStyle}
+          />
+        ) : m.type === 'video' || m.type === 'gif' ? (
+          <video key={m.url} src={m.url} style={mediaStyle} preload="metadata" controls />
+        ) : (
+          <Callout key={m.url} text={`Unsupported media type: ${m.type}`} />
+        ),
+      )}
+    </div>
   )
 }
